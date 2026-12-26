@@ -53,3 +53,14 @@ func TestPaintWaitsForConfiguredGrid(t *testing.T) {
 		t.Fatal("resized grid does not match configured geometry")
 	}
 }
+
+// A compositor may send the preferred scale only once the surface is on an
+// output, which takes a frame. Waiting for it stopped every effect on
+// sysc-compositor. The zero size makes an attempted layout report itself
+// without a connection behind it.
+func TestFirstLayoutDoesNotWaitForAPreferredScale(t *testing.T) {
+	o := &Owner{scale120: 120, configure: &pendingConfigure{}}
+	if err := o.applyPendingLayout(); err == nil {
+		t.Fatal("the first layout waited for a preferred scale")
+	}
+}

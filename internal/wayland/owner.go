@@ -875,7 +875,11 @@ func (o *Owner) applyPendingLayout() error {
 		o.pendingLayout = &layoutRequest{width: o.configure.width, height: o.configure.height, scale120: o.scale120}
 		o.configure = nil
 	}
-	if !o.preferredScale || o.pendingLayout == nil {
+	// The first frame does not wait for a preferred scale. The protocol lets a
+	// compositor send one only after the surface is on an output, and it gets
+	// there with this frame: waiting for it timed out on sysc-compositor. The
+	// output's own scale stands in, and a later preferred scale lays out again.
+	if o.pendingLayout == nil {
 		return nil
 	}
 	layout := *o.pendingLayout
